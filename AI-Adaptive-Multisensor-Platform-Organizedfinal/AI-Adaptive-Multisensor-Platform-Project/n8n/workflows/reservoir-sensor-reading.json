@@ -1,0 +1,140 @@
+{
+  "name": "Reservoir sensor reading",
+  "active": false,
+  "nodes": [
+    {
+      "id": "c358166e-e973-4da4-84fb-3e51b032ff01",
+      "name": "Sensor webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ],
+      "webhookId": "44e6961e-5ad0-4ee6-9a2b-7649e91b2501",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "reservoir-sensor",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "c358166e-e973-4da4-84fb-3e51b032ff02",
+      "name": "Validate sensor name",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const body=$input.first().json.body;\nconst sensor=typeof body?.sensor==='string'?body.sensor.trim():'';\nif(!sensor||sensor.length>80)throw new Error('Provide a sensor name of 1–80 characters.');\nreturn [{json:{sensor}}];\n"
+      }
+    },
+    {
+      "id": "c358166e-e973-4da4-84fb-3e51b032ff03",
+      "name": "Read sensor source",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://sensor-source.example.invalid/readings",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "sensor",
+              "value": "={{ $json.sensor }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c358166e-e973-4da4-84fb-3e51b032ff04",
+      "name": "Format reading",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const requested=$('Validate sensor name').first().json.sensor;\nconst items=$input.all();\nif(items.length!==1)throw new Error('The source must return one reading for the requested sensor.');\nconst reading=items[0].json;\nconst name=typeof reading.sensor==='string'?reading.sensor.trim():'';\nif(name.toLowerCase()!==requested.toLowerCase())throw new Error('The source returned a different sensor.');\nconst value=reading.value??reading.reading;\nif(!['number','boolean','string'].includes(typeof value)||\n   (typeof value==='number'&&!Number.isFinite(value))||\n   (typeof value==='string'&&(!value.trim()||value.length>120))){\n  throw new Error('The source must return a number, boolean or short text value.');\n}\nconst result={\n  sensor:requested,\n  value,\n  unit:String(reading.unit??'').slice(0,24),\n  type:String(reading.type??'Sensor').slice(0,48)\n};\nif(reading.timestamp!=null){\n  const time=Date.parse(reading.timestamp);\n  if(!Number.isFinite(time)||time>Date.now()+60000)throw new Error('The source timestamp is invalid.');\n  result.timestamp=new Date(time).toISOString();\n}\nreturn [{json:result}];\n"
+      }
+    },
+    {
+      "id": "c358166e-e973-4da4-84fb-3e51b032ff05",
+      "name": "Return reading",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1200,
+        300
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Sensor webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate sensor name",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate sensor name": {
+      "main": [
+        [
+          {
+            "node": "Read sensor source",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read sensor source": {
+      "main": [
+        [
+          {
+            "node": "Format reading",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format reading": {
+      "main": [
+        [
+          {
+            "node": "Return reading",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

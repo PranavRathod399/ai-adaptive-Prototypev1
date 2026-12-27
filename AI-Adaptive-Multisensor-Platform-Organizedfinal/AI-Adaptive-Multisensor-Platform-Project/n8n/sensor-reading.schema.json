@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Sensor reading",
+  "type": "object",
+  "required": ["sensor", "value"],
+  "properties": {
+    "sensor": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "value": {
+      "anyOf": [
+        { "type": "number" },
+        { "type": "boolean" },
+        { "type": "string", "minLength": 1, "maxLength": 120 }
+      ]
+    },
+    "unit": { "type": "string", "maxLength": 24 },
+    "type": { "type": "string", "maxLength": 48 },
+    "timestamp": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": false
+}

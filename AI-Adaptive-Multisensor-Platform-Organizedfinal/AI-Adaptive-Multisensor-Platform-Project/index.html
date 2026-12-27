@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#5749ed">
+<title>AI Adaptive Multisensor Platform · EDI dashboard</title>
+<link rel="icon" href="assets/icons/platform-mark.svg">
+<link rel="stylesheet" href="styles/dashboard.css">
+<link rel="stylesheet" href="styles/algorithms.css">
+<link rel="stylesheet" href="styles/usb.css">
+<link rel="stylesheet" href="styles/reservoirs.css">
+<link rel="stylesheet" href="styles/automation.css">
+</head>
+<body class="gate">
+<div id="portal"><div class="loading">Opening AI Adaptive Multisensor Platform…</div></div>
+<a href="#main" class="skip">Skip to content</a>
+<div class="shade" data-action="close-nav"></div>
+<aside id="nav" aria-label="Sidebar"></aside>
+<main id="main" tabindex="-1">
+  <header id="head"></header>
+  <div id="banner"></div>
+  <div id="content"></div>
+</main>
+<dialog aria-labelledby="dialog-title" id="modal"></dialog>
+<div role="status" id="toast" aria-live="polite"></div>
+<script src="js/core/icons.js"></script>
+<script src="js/sensors/decoder.js"></script>
+<script src="js/sensors/serial.js"></script>
+<script src="js/config/sensor-catalog.js"></script>
+<script src="js/config/reservoir-defaults.js"></script>
+<script src="js/core/monitor.js"></script>
+<script src="js/simulation/simulator.js"></script>
+<script src="js/algorithms/adaptive.js"></script>
+<script src="js/core/graphics.js"></script>
+<script src="js/core/app.js"></script>
+<script src="js/core/workspace.js"></script>
+<script src="js/algorithms/studio.js"></script>
+<script src="js/algorithms/library.js"></script>
+<script src="js/firmware/sketch-data.js"></script>
+<script src="js/firmware/sketch.js"></script>
+<script src="js/sensors/device.js"></script>
+<script src="js/automation/automation.js"></script>
+<script src="js/reservoirs/fleet.js"></script>
+<script>boot()</script>
+</body>
+</html>

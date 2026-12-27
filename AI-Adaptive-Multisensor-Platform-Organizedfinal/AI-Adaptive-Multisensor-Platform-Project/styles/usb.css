@@ -1,0 +1,40 @@
+.demo-entry{margin:17px auto 0}.usb-layout{display:grid;grid-template-columns:1.25fr 1fr;gap:var(--gap);min-width:0}
+.usb-link{min-height:268px;position:relative;isolation:isolate;overflow:hidden;border-radius:var(--round);padding:26px 28px 20px;background:linear-gradient(115deg,#453bd2,#6353ed 64%,#7164f8);display:flex;flex-direction:column;color:white}
+.usb-grid,.usb-grid:before,.usb-grid:after{position:absolute;content:"";inset:0;z-index:-1}
+.usb-grid{background:linear-gradient(#ffffff14 1px,transparent 1px),linear-gradient(90deg,#ffffff14 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(90deg,#0002,black)}
+.usb-grid:before,.usb-grid:after{width:39%;aspect-ratio:1;height:auto;inset:36% auto auto 80%;transform:translate(-50%,-50%);border:1px solid #ffffff45;border-radius:100%;box-shadow:0 0 0 29px #ffffff0a,0 0 0 58px #ffffff09}
+.usb-grid:after{width:30%}
+.esp-art{z-index:-1;position:absolute;height:65%;width:36%;top:7%;right:2%;transform:rotate(15deg);filter:drop-shadow(4px 12px 13px #24216968)}
+.usb-copy{max-width:65%;margin:auto 0 22px}.usb-copy h2{font-size:clamp(1.45rem,1.95vw,2.1rem);margin:19px 0 9px;letter-spacing:-.045em;line-height:1.18}
+.usb-copy p{font-size:.915rem;letter-spacing:-.006em;line-height:1.52;color:#efeeff;margin:0;max-width:315px}
+.usb-copy .eyebrow{font-size:.91rem;letter-spacing:.005em;color:#e4e4ff}
+.usb-numbers{display:grid;grid-template-columns:repeat(3,1fr);padding-top:15px;margin-top:auto;border-top:1px solid #ffffff38}
+.usb-numbers>div{color:#e5e6ff;font-size:.81rem;font-weight:450}.usb-numbers strong{display:block;margin-top:2px;font-size:1.12rem;color:#fff;font-variant-numeric:tabular-nums}
+.port-settings{display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+.port-settings>.row>.icon{color:var(--muted)}
+.usb-selects{display:grid;grid-template-columns:minmax(110px,.68fr) minmax(140px,1.5fr);gap:12px}
+.usb-selects label,.cal-row label{font-size:.87rem;font-weight:540;min-width:0}
+.usb-selects select,.cal-row select{font-size:.875rem;line-height:1.4;padding:11px 33px 11px 10px;background-position:right 10px center;text-overflow:ellipsis}
+.usb-call{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.usb-call .btn{flex:auto}.usb-call .link{padding-right:5px}
+.port-settings small{line-height:1.55;font-size:.835rem}
+.usb-row{display:grid;grid-template-columns:1.35fr 1fr 1fr .87fr;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--stroke)}
+.usb-row:last-child{border:0;padding-bottom:0}
+.usb-row .inline,.cal-row .inline{gap:12px}
+.usb-row strong,.cal-row strong{font-size:.92rem;font-weight:575}
+.usb-row small,.cal-row .inline small,.sketch-channels small{display:block;font-size:.8rem;font-weight:435}.usb-row b{font-size:.93rem;font-variant-numeric:tabular-nums}
+.usb-row .status{justify-self:end;text-align:center}.usb-monitor>.row{margin-bottom:7px}
+#usb-message{margin:0}.cal-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:21px;border-top:1px solid var(--stroke);align-items:center;padding:16px 0}.cal-row.wire-select{grid-template-columns:1fr 1.8fr;padding-bottom:20px}
+.cal-control{background:var(--soft);border-radius:10px;border:1px solid var(--stroke);display:flex;align-items:center;padding-right:12px;gap:6px}
+.cal-control input{border:0;background:transparent;flex:1;width:5ch;font-size:.915rem;padding:11px}
+.cal-control button{color:var(--accent);display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:.815rem}.cal-control button:disabled{color:var(--muted)}
+#cal-error:not(:empty){margin-bottom:14px}
+.sketch-channels .check-line{padding:10px 0;border-bottom:1px solid var(--stroke)}
+.sketch-channels input{margin-right:4px}.sketch-channels .check-line>small{margin-left:auto}
+.usb-guide+details{margin-top:12px}.usb-guide code{overflow-wrap:anywhere}
+#usb-inspector{margin-top:16px}#usb-line{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.65 monospace;background:var(--soft);border-radius:10px;padding:14px;user-select:text}
+#nav .group{margin-top:18px}#nav .side-foot{padding-top:12px}
+@media(max-width:1220px){.usb-layout{grid-template-columns:minmax(0,1.1fr) minmax(340px,1fr)}.usb-link{padding:22px 20px}.usb-selects{gap:9px;grid-template-columns:minmax(92px,.7fr) minmax(125px,1.5fr)}.usb-selects select{padding-right:23px;background-position:right 7px center}.cal-row{gap:12px}.usb-copy{max-width:67%}.usb-call{gap:13px}}
+@media(max-width:810px){.usb-layout{grid-template-columns:1fr}.usb-copy h2{font-size:1.7rem}.usb-link{min-height:244px}.usb-row{grid-template-columns:1.15fr .9fr .9fr .7fr;gap:10px}.usb-row .inline{gap:8px}.cal-row{grid-template-columns:repeat(2,minmax(0,1fr))}.cal-row>.inline{grid-column:span 2}.usb-selects{grid-template-columns:1fr 2fr}.usb-row .status{font-size:.76rem}}
+@media(max-width:580px){.usb-link{padding:20px 17px 16px}.usb-copy h2{font-size:1.42rem;margin:14px 0 9px}.usb-copy p{font-size:.825rem}.usb-copy{margin-bottom:18px}.usb-numbers>div{font-size:.75rem}.usb-numbers strong{font-size:1rem}.usb-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 6px}.usb-row>.inline{grid-column:1/-1;grid-row:1;padding-right:96px}.usb-row>.status{grid-column:2;grid-row:1;max-width:101px;text-align:left;line-height:1.35}.usb-row strong{font-size:.856rem}.usb-row small{font-size:.775rem}.usb-row .inline>div small{font-size:.75rem}.cal-control{padding-right:8px;gap:1px}.cal-control button svg{display:none}.cal-control input{padding:10px 6px}.cal-control button{font-size:.75rem}.cal-row label{font-size:.818rem}.cal-row.wire-select{grid-template-columns:1fr}.usb-monitor .row{gap:3px}.usb-monitor .muted{font-size:.78rem}.usb-selects{grid-template-columns:minmax(88px,.95fr) minmax(0,1.75fr)}.usb-selects select{font-size:.8rem}.port-settings{gap:16px}.esp-art{height:61%}.usb-numbers{padding-top:11px}.usb-numbers>div:last-child{text-align:right}}
+@media(max-width:361px){.usb-numbers>div{font-size:.73rem}.usb-call{gap:9px}.cal-row{grid-template-columns:minmax(0,1fr)}.cal-row>.inline{grid-column:1}.usb-row .inline{padding-right:85px}.usb-row>.status{max-width:86px;padding:4px 7px;gap:4px}}

@@ -1,0 +1,11 @@
+{
+  "name": "ai-adaptive-multisensor-platform",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "npm run build:n8n && node tools/build.mjs",
+    "build:n8n": "node tools/build-n8n-workflow.mjs",
+    "validate": "node tools/validate.mjs",
+    "test": "node tests/check-entry.cjs && node tests/check-algorithm.cjs && node tests/check-decoder.cjs && node tests/check-automation.cjs && node tests/check-n8n-workflow.cjs && node tools/build-n8n-workflow.mjs --check"
+  }
+}

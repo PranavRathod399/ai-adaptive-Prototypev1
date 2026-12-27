@@ -1,0 +1,72 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const decoderFile=process.argv[2]||path.join(__dirname,'../js/sensors/decoder.js');
+const {create,calibrate}=vm.runInThisContext(fs.readFileSync(decoderFile,'utf8')+'\nDeviceDecoder');
+const auto=create();
+const canonical='{"ultrasonic_cm":18.4,"float_cm":18.6,"contact":false,"rain":true,"temp_c":23.2}';
+const frame={u:18.4,f:18.6,c:false,r:true,t:23.2};
+const blank={u:null,f:null,c:null,t:null,r:null};
+const raw={distance_cm:31.6,float_adc:1680,contact_adc:1280,rain_adc:999};
+const settings={emptyCm:'50',floatEmpty:750,floatFull:2250,contactDry:1200,contactWet:2900,rainDry:3000,rainWet:800};
+assert.deepEqual(auto(canonical),frame);
+assert.deepEqual(auto('{"temp_c":null}'),{t:null});
+assert.deepEqual(auto('{"ultrasonicHeight":0,"float_cm":0,"waterContact":1,"rain_detected":"no","temperatureC":-2}'),{u:0,f:0,c:true,r:false,t:-2});
+assert.deepEqual(auto('{"ultrasonic_cm":null,"float_cm":null,"temp_c":null,"contact":null,"rain":null,"distance_cm":31.6,"float_adc":1680,"contact_adc":1280,"rain_adc":999}'),{...blank,...raw});
+assert.deepEqual(auto('Distance: 32.5 cm'),{distance_cm:32.5});
+assert.equal(auto('JSN-SR04T Test Started'),null);
+assert.deepEqual(auto('ERROR: No Echo'),{distance_cm:null,noEcho:true});
+assert.deepEqual(calibrate(auto('ERROR: No Echo'),settings,30),blank);
+assert.deepEqual(auto('Distance (cm): 30.5 | Water temp (°C): 21.2 | Rain = Dry'),{distance_cm:30.5,t:21.2,r:false});
+assert.deepEqual(auto('distance_cm=31.60; float_adc=1680 ADC, contact_adc:1280 rain_adc:999 counts'),raw);
+assert.deepEqual(auto('Ultrasonic height: 18.4 cm, Float: 18.6 cm, contact: DRY, Rain: wet, temperature: 23.2 °C'.replace('Float:','Float height:')),frame);
+assert.deepEqual(auto('temp_c=23.2 contact=0 rain=1 float_cm=18.6 ultrasonic_cm=18.4'),frame);
+assert.deepEqual(auto('temp=23.2 °C rain=1'),{t:23.2,r:true});
+assert.equal(auto('temp_c,rain,float_cm,contact,ultrasonic_cm'),null);
+assert.deepEqual(auto('23.2,1,18.6,0,18.4'),frame);
+assert.deepEqual(auto('-3.5,dry,null,,0'),{u:0,f:null,c:null,t:-3.5,r:false});
+assert.equal(auto('"temperature (C)", "Distance (cm)"'),null);
+assert.deepEqual(auto('"0", 39.1'),{t:0,distance_cm:39.1});
+assert.throws(()=>auto('distance_cm,invalid'));
+assert.throws(()=>auto('32,10'));
+assert.deepEqual(create('csv')('18.4,18.6,false,true,23.2'),frame);
+assert.deepEqual(create('csv')(',,0,,0'),{u:null,f:null,c:false,r:null,t:0});
+assert.throws(()=>create('csv')('1,2,3,4'));
+assert.deepEqual(create('t')('23.5°C'),{t:23.5});
+assert.deepEqual(create('u')('0 cm'),{u:0});
+assert.deepEqual(create('r')('1'),{r:true});
+assert.deepEqual(create('c')('0'),{c:false});
+assert.deepEqual(create('contact_adc')('0 counts'),{contact_adc:0});
+assert.deepEqual(create('rain_adc')('4095'),{rain_adc:4095});
+assert.deepEqual(create('distance_cm')('12.5cm'),{distance_cm:12.5});
+assert.deepEqual(create('f')('N/A'),{f:null});
+assert.deepEqual(create('u')('null'),{u:null});
+assert.throws(()=>create('constructor'));
+for(const s of ['',' ','30.4','1,2,1,0,26','[]','{}','null','{"temp_c":""}','{"temp_c":" "}','{"unknown":12}','{"ultrasonic":123}','{"temp":1,"temp":2}','{"temp":1,"temperature":2}','{"rain":2}','{"rain":{}}','{"temp":false}','{"contact":[0]}','{"water_level":33}','water level=33','Temp=NaN','Distance=0 cm','rain_adc=4096','float_adc=-1','float_adc=10.5','contact_adc=3 V','rain=4095','temperature=67 F','temp=4cm','distance=10mm','temp_c=32.4 gibberish','1.2e+999','Guru Meditation Error: Core 0','rain,rain','u,f,unknown','distance=2\nrain=1','<script>secret</script>']){
+  assert.throws(()=>create('auto')(s),err=>err instanceof Error&&err.message==='Unrecognized or invalid ESP32 reading. Check the format and units.',s);
+}
+assert.deepEqual(calibrate(raw,settings,30),{...frame,t:null});
+assert.deepEqual(calibrate({...raw,...blank},settings,30),{...frame,t:null});
+assert.deepEqual(calibrate({...raw,u:0,f:0,c:true,r:false,t:0},settings,30),{u:0,f:0,c:true,r:false,t:0});
+assert.deepEqual(calibrate(raw,{},30),blank);
+assert.deepEqual(calibrate(raw,{emptyCm:' ',floatEmpty:'',floatFull:4000,contactDry:'null',contactWet:2000,rainDry:null,rainWet:4095},30),blank);
+assert.deepEqual(calibrate({float_adc:1000,contact_adc:0,rain_adc:4095},{floatEmpty:2000,floatFull:0,contactDry:0,contactWet:4095,rainDry:4095,rainWet:0},30),{...blank,f:15,c:false,r:false});
+assert.equal(calibrate({float_adc:2000},{floatEmpty:0,floatFull:1000},30).f,60);
+assert.equal(calibrate({float_adc:100},{floatEmpty:200,floatFull:1200},30).f,-3);
+assert.equal(calibrate({distance_cm:64.5},settings,30).u,-14.5);
+assert.equal(calibrate({distance_cm:19},settings,30).u,31);
+assert.equal(calibrate({distance_cm:0},settings,30).u,null);
+assert.equal(calibrate({float_adc:130},{floatEmpty:100,floatFull:131},30).f,null);
+assert.equal(calibrate({float_adc:116},{floatEmpty:100,floatFull:132},30).f,15);
+for(const [n,expected] of [[-21,null],[-20,false],[0,false],[35,false],[36,null],[50,null],[64,null],[65,true],[100,true],[120,true],[121,null]]){
+  for(const dir of [-1,1]){
+    const val=2000+dir*n;
+    const wet=2000+dir*100;
+    const x=calibrate({contact_adc:val,rain_adc:val},{contactDry:2000,contactWet:wet,rainDry:2000,rainWet:wet},30);
+    assert.equal(x.c,expected);
+    assert.equal(x.r,expected);
+  }
+}
+console.log('USB decoder and calibration tests passed.');
